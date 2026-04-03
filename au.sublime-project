@@ -1,0 +1,22 @@
+{
+	"folders":
+	[
+		{
+			"path": "back"
+		},
+		{
+			"path": "build"
+		},
+		{
+			"path": "web"
+		},
+		{
+			"path": "ai_cache"
+		}
+	],
+	"settings": {
+		"ai_assistant": {
+            "cache_prefix": "./ai_cache/"
+        }
+	}
+}
