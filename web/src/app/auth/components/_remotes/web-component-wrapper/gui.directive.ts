@@ -1,6 +1,6 @@
 import {
   Directive, ElementRef, Renderer2,
-  ViewContainerRef, Input, OnInit, OnDestroy, Injector,
+  ViewContainerRef, Input, OnInit, OnDestroy, Injector, Inject,
   ComponentRef,
 } from '@angular/core';
 import { firstValueFrom, filter, Observable, take } from 'rxjs';
