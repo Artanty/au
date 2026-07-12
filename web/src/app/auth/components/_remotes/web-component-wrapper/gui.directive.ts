@@ -1,105 +1,125 @@
 import {
-  Directive, ElementRef, Renderer2, ComponentFactoryResolver, 
-  ViewContainerRef, Input, OnInit, OnDestroy, Injector, TemplateRef,
-  ComponentRef, Optional,
-  InjectionToken,
-  Inject,
-  ChangeDetectorRef
+  Directive, ElementRef, Renderer2,
+  ViewContainerRef, Input, OnInit, OnDestroy, Injector,
+  ComponentRef, EmbeddedViewRef
 } from '@angular/core';
 import { WebComponentWrapperComponent } from './web-component-wrapper';
-import { Router } from '@angular/router';
-import { BusEvent, EVENT_BUS, EVENT_BUS_LISTENER, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
-import { BehaviorSubject, Observable, skipWhile, take } from 'rxjs';
-import { generateRandomId } from '../../../utilites/generateRandomId';
-
-export const GUI_PLACEHOLDER_TEMPLATE = new InjectionToken<TemplateRef<any>>('GUI_PLACEHOLDER_TEMPLATE');
-export type FormHTMLElement = HTMLElement & { type: string }
+import { buildCustomElName, waitForWebComponent, FormHTMLElement } from './web-component-utils';
 
 @Directive({
   selector: '[gui]',
-  providers: [
-    {
-      provide: GUI_PLACEHOLDER_TEMPLATE,
-      useValue: null
-    }
-  ],
   standalone: true,
 })
-export class GuiDirective {
-  @Input() inputs: any = {};
-  @Input() outputs: any = {};
-  
+export class GuiDirective implements OnInit, OnDestroy {
+  @Input() inputs: Record<string, any> = {};
+  @Input() outputs: Record<string, (event: any) => void> = {};
+
   private element!: FormHTMLElement;
-  private customComponentRef: ComponentRef<any> | null = null;
-  private placeholderViewRef: any = null;
-  private busEventId: string = ''
+  private componentRef: ComponentRef<WebComponentWrapperComponent> | null = null;
+  private placeholderElement: HTMLElement | null = null;
+  private isDestroyed = false;
 
   constructor(
     private el: ElementRef,
     private renderer: Renderer2,
-    private componentFactoryResolver: ComponentFactoryResolver,
     private viewContainerRef: ViewContainerRef,
     private injector: Injector,
-    private router: Router,
-    @Optional() @Inject(GUI_PLACEHOLDER_TEMPLATE) 
-    private injectedPlaceholderTemplate: TemplateRef<any> | null,
-    private cdr: ChangeDetectorRef,
-    @Inject(EVENT_BUS) readonly bus: BehaviorSubject<BusEvent>,
-    @Inject(EVENT_BUS_LISTENER)
-    private readonly eventBusListener$: Observable<BusEvent>,
-    @Inject(EVENT_BUS_PUSHER)
-    private eventBusPusher: (busEvent: BusEvent) => void,
-    @Inject(HOST_NAME) private readonly hostName: string,
   ) {}
 
   async ngOnInit() {
-    // this.cdr.markForCheck();
     this.element = this.el.nativeElement;
-    this.busEventId = generateRandomId()
-    this.useRemoteResource('gui-directive')
+    const elementKey = buildCustomElName(this.element);
+
+    try {
+      const customElementName = await this.resolveElement(elementKey);
+      
+      if (this.isDestroyed) return;
+
+      this.hideOriginal();
+      this.clearError();
+
+      // Create a NEW view container for THIS directive instance
+      // Clear the existing view container first
+      this.viewContainerRef.clear();
+      
+      // Create the component in THIS directive's view container
+      this.componentRef = this.viewContainerRef.createComponent(
+        WebComponentWrapperComponent,
+        { 
+          injector: this.injector,
+          // Create a new index for each component
+          index: this.viewContainerRef.length
+        }
+      );
+
+      const instance = this.componentRef.instance;
+      instance.componentName = customElementName;
+      instance.inputs = { 
+        ...this.inputs, 
+        type: this.inputs['type'] ?? this.element.type 
+      };
+      instance.outputs = this.outputs;
+      
+      // Force change detection
+      this.componentRef.changeDetectorRef.detectChanges();
+
+    } catch (error) {
+      console.warn(`Failed to render web component for ${elementKey}:`, error);
+      // Fallback: keep the original native HTML element as-is
+      // Remove hidden styles if they were applied
+      this.renderer.removeStyle(this.element, 'display');
+      this.renderer.removeAttribute(this.element, 'aria-hidden');
+    }
   }
 
-  /**
-   * 'gui-direcitive'
-   */
-  async useRemoteResource(remoteResourceName: string) {
-    
-    this.eventBusListener$.
-      pipe(
-        skipWhile(res => (res.event !== 'REMOTE_RESOURCE') || (res.payload.busEventId !== this.busEventId)),
-        take(1)
-      ).subscribe(async res => {
-        if (res.payload.resource && typeof res.payload.resource === 'function') {
-          const directiveClass = new res.payload.resource(
-            this.el,
-            this.renderer,
-            this.componentFactoryResolver,
-            this.viewContainerRef,
-            this.injector,
-            this.cdr,
-            this.hostName,
-            WebComponentWrapperComponent,
-            this.inputs,
-            this.outputs
-          );
-          await directiveClass._findCustomElement()
-          
-        }
-      })
-    
-    //push
-    const project = remoteResourceName.split('-')[0];
-    const resourceName = remoteResourceName.split('-')[1];
-    const busEvent: BusEvent = {
-      from: `${process.env['PROJECT_ID']}@${process.env['NAMESPACE']}`,
-      to: this.hostName,
-      event: 'ASK_REMOTE_RESOURCE',
-      payload: {
-        remoteName: project,
-        resourceName: resourceName,
-        busEventId: this.busEventId
-      },
+  private async resolveElement(elementKey: string): Promise<string> {
+    const ElementsMap: Record<string, string> = {
+      'SELECT__SELECT_ONE': 'gui-select',
+      'INPUT__RADIO': 'gui-toggle',
+      'INPUT__TEXT': 'gui-input',
+      'INPUT__PASSWORD': 'gui-input',
+      'INPUT__NUMBER': 'gui-input-number',
+      'INPUT__COLOR': 'gui-input-color',
+      'BUTTON__SUBMIT': 'gui-button',
+      'BUTTON__BUTTON': 'gui-button',
+      'DIV__DROPDOWN': 'gui-dropdown',
     };
-    this.eventBusPusher(busEvent);
+
+    const customElementName = ElementsMap[elementKey];
+    if (!customElementName) {
+      throw new Error(`Unknown element: ${elementKey}`);
+    }
+
+    await waitForWebComponent(customElementName);
+    return customElementName;
+  }
+
+  private hideOriginal() {
+    this.renderer.setStyle(this.element, 'display', 'none');
+    this.renderer.setAttribute(this.element, 'aria-hidden', 'true');
+  }
+
+  private clearError() {
+    if (this.placeholderElement?.parentNode) {
+      this.renderer.removeChild(this.placeholderElement.parentNode, this.placeholderElement);
+      this.placeholderElement = null;
+    }
+  }
+
+  ngOnDestroy() {
+    this.isDestroyed = true;
+    
+    if (this.componentRef) {
+      this.componentRef.destroy();
+      this.componentRef = null;
+    }
+    
+    this.clearError();
+    
+    // Restore the original element
+    if (this.element) {
+      this.renderer.removeStyle(this.element, 'display');
+      this.renderer.removeAttribute(this.element, 'aria-hidden');
+    }
   }
 }
