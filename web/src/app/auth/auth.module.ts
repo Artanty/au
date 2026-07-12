@@ -54,8 +54,7 @@ import { SetProductBtnCollapsedAction } from './actions/auth-done/setProductBtnC
 import { createCustomElement } from '@angular/elements';
 import { UserSelectorComponent } from './components/_remotes/user-selector/user-selector.component';
 import { WrapperComponent } from './components/_remotes/wrapper';
-import { WebComponentWrapperComponent } from './components/_remotes/web-component-wrapper/web-component-wrapper';
-import { GuiDirective } from './components/_remotes/web-component-wrapper/gui.directive';
+import { GuiDirective } from '@shared';
 import { UserAvatarComponent } from './components/_remotes/user-avatar/user-avatar.component';
 import { CheckTokenAction } from './actions/auth/checkToken.action';
 
@@ -106,7 +105,6 @@ const eventBusFilter = (res: BusEvent) => eventBusFilterByProject(res, process.e
     ]),
     // Overrides router. Remove in prod
     // TestApiModule
-    WebComponentWrapperComponent,
     GuiDirective,
     // UserAvatarComponent,
     SharedWithComponent

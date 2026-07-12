@@ -5,7 +5,7 @@ import { GetProvidersResItem, User, UserRes } from '../../login2/models';
 import { BehaviorSubject, delay, map, merge, Observable, of, skip, skipWhile, startWith, Subject, switchMap, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { LoginService } from '../../login2/login.service';
 import { FormsModule } from '@angular/forms';
-import { GuiDirective } from '../web-component-wrapper/gui.directive';
+import { GuiDirective } from '@shared';
 
 interface Result {
   providerId: string,
