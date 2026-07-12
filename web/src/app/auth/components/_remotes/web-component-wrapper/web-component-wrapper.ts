@@ -13,10 +13,21 @@ import {
 import { CommonModule } from '@angular/common';
 
 import { Observable, shareReplay, Subscription } from 'rxjs';
-import { waitForWebComponent } from './web-component-utils';
 
+function waitForWebComponent(tagName: string, timeout = 5000): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (customElements.get(tagName)) { resolve(); return; }
+    const interval = setInterval(() => {
+      if (customElements.get(tagName)) { clearInterval(interval); resolve(); }
+    }, 100);
+    setTimeout(() => { clearInterval(interval); reject(new Error(`Web component ${tagName} not registered within ${timeout}ms`)); }, timeout);
+  });
+}
+
+// NG0912: host attr forces unique component ID — all MFE remotes share the same selector
 @Component({
   selector: 'app-web-component-wrapper',
+  host: { 'data-mfe': 'au' },
   template: `<div #container></div>`,
   standalone: true,
   imports: [CommonModule]

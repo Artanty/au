@@ -68,6 +68,7 @@ import { ResetTokenShareAction } from './actions/token-share/resetTokenShare.act
 import { ActionFactoryService } from './services/action-factory.service';
 import { PipelineHelperService } from './services/pipeline-helper.service';
 import { dd } from './utilites/dd';
+import { GuiResourcesService } from './components/_remotes/web-component-wrapper/gui-resources.service';
 import { GetExternalsForTokenShare } from './actions/token-share/getExternalsForTokenShare.action';
 import { SaveCurrentUrlAction } from './actions/auth/saveCurrentUrl.action';
 import { GoToLastUrlAction } from './actions/auth/goToLastUrl.action';
@@ -147,6 +148,7 @@ import { UserAccessListComponent } from './components/_remotes/user-access-list/
     ListenValidateSharedTokenAction,
     AuthAndShareStrategy,
     AuthDoneStrategyService,
+    GuiResourcesService,
     SetProductBtnCollapsedAction,
     CheckTokenAction,
     SetUserDataAction,

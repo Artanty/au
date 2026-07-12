@@ -3,8 +3,11 @@ import {
   ViewContainerRef, Input, OnInit, OnDestroy, Injector,
   ComponentRef, EmbeddedViewRef
 } from '@angular/core';
+import { firstValueFrom, filter } from 'rxjs';
 import { WebComponentWrapperComponent } from './web-component-wrapper';
-import { buildCustomElName, waitForWebComponent, FormHTMLElement } from './web-component-utils';
+import { GuiResourcesService } from './gui-resources.service';
+
+type FormHTMLElement = HTMLElement & { type: string };
 
 @Directive({
   selector: '[gui]',
@@ -24,73 +27,57 @@ export class GuiDirective implements OnInit, OnDestroy {
     private renderer: Renderer2,
     private viewContainerRef: ViewContainerRef,
     private injector: Injector,
+    private resourcesService: GuiResourcesService,
   ) {}
 
   async ngOnInit() {
     this.element = this.el.nativeElement;
-    const elementKey = buildCustomElName(this.element);
 
     try {
+      await firstValueFrom(this.resourcesService.ready$.pipe(filter(v => v === true)));
+      const elementKey = this.resourcesService.getBuildCustomElName()(this.element);
       const customElementName = await this.resolveElement(elementKey);
-      
+
       if (this.isDestroyed) return;
 
       this.hideOriginal();
       this.clearError();
 
-      // Create a NEW view container for THIS directive instance
-      // Clear the existing view container first
       this.viewContainerRef.clear();
-      
-      // Create the component in THIS directive's view container
+
       this.componentRef = this.viewContainerRef.createComponent(
         WebComponentWrapperComponent,
-        { 
+        {
           injector: this.injector,
-          // Create a new index for each component
           index: this.viewContainerRef.length
         }
       );
 
       const instance = this.componentRef.instance;
       instance.componentName = customElementName;
-      instance.inputs = { 
-        ...this.inputs, 
-        type: this.inputs['type'] ?? this.element.type 
+      instance.inputs = {
+        ...this.inputs,
+        type: this.inputs['type'] ?? this.element.type
       };
       instance.outputs = this.outputs;
-      
-      // Force change detection
+
       this.componentRef.changeDetectorRef.detectChanges();
 
     } catch (error) {
-      console.warn(`Failed to render web component for ${elementKey}:`, error);
-      // Fallback: keep the original native HTML element as-is
-      // Remove hidden styles if they were applied
+      console.warn(`Failed to render web component for ${this.element?.tagName}:`, error);
       this.renderer.removeStyle(this.element, 'display');
       this.renderer.removeAttribute(this.element, 'aria-hidden');
     }
   }
 
   private async resolveElement(elementKey: string): Promise<string> {
-    const ElementsMap: Record<string, string> = {
-      'SELECT__SELECT_ONE': 'gui-select',
-      'INPUT__RADIO': 'gui-toggle',
-      'INPUT__TEXT': 'gui-input',
-      'INPUT__PASSWORD': 'gui-input',
-      'INPUT__NUMBER': 'gui-input-number',
-      'INPUT__COLOR': 'gui-input-color',
-      'BUTTON__SUBMIT': 'gui-button',
-      'BUTTON__BUTTON': 'gui-button',
-      'DIV__DROPDOWN': 'gui-dropdown',
-    };
-
-    const customElementName = ElementsMap[elementKey];
+    const map = this.resourcesService.getElementsMap();
+    const customElementName = map[elementKey];
     if (!customElementName) {
       throw new Error(`Unknown element: ${elementKey}`);
     }
 
-    await waitForWebComponent(customElementName);
+    await this.resourcesService.getWaitFor()(customElementName);
     return customElementName;
   }
 
@@ -108,15 +95,14 @@ export class GuiDirective implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed = true;
-    
+
     if (this.componentRef) {
       this.componentRef.destroy();
       this.componentRef = null;
     }
-    
+
     this.clearError();
-    
-    // Restore the original element
+
     if (this.element) {
       this.renderer.removeStyle(this.element, 'display');
       this.renderer.removeAttribute(this.element, 'aria-hidden');
