@@ -2,7 +2,6 @@ import {
   Directive, ElementRef, Renderer2,
   ViewContainerRef, Input, OnInit, OnDestroy, Injector,
   ComponentRef,
-  Inject,
 } from '@angular/core';
 import { firstValueFrom, filter, Observable, take } from 'rxjs';
 import { WebComponentWrapperComponent } from './web-component-wrapper';
@@ -17,6 +16,7 @@ export class GuiDirective implements OnInit, OnDestroy {
   @Input() outputs: Record<string, (event: any) => void> = {};
 
   private componentRef: ComponentRef<WebComponentWrapperComponent> | null = null;
+  private savedAnchor: { parent: Node; next: Node | null; element: HTMLElement } | null = null;
 
   constructor(
     private el: ElementRef,
@@ -41,7 +41,9 @@ export class GuiDirective implements OnInit, OnDestroy {
       )
     ).then((res) => {
       this.render(res.payload.customElementName);
-    }).catch(() => {});
+    }).catch(() => {
+      this.restoreOriginal();
+    });
 
     this.pusher({
       from: `${process.env['PROJECT_ID']}@${process.env['NAMESPACE']}`,
@@ -71,6 +73,8 @@ export class GuiDirective implements OnInit, OnDestroy {
     instance.outputs = this.outputs;
 
     this.componentRef.changeDetectorRef.detectChanges();
+
+    this.unmountOriginal();
   }
 
   private hideOriginal() {
@@ -78,10 +82,37 @@ export class GuiDirective implements OnInit, OnDestroy {
     this.renderer.setAttribute(this.el.nativeElement, 'aria-hidden', 'true');
   }
 
+  private unmountOriginal() {
+    const element = this.el.nativeElement;
+    const parent = element.parentNode;
+    if (!parent) return;
+
+    this.savedAnchor = {
+      parent,
+      next: element.nextSibling,
+      element,
+    };
+
+    parent.removeChild(element);
+  }
+
+  private restoreOriginal() {
+    if (!this.savedAnchor) return;
+    const { parent, next, element } = this.savedAnchor;
+    parent.insertBefore(element, next);
+    this.renderer.removeStyle(element, 'display');
+    this.renderer.removeAttribute(element, 'aria-hidden');
+    this.savedAnchor = null;
+  }
+
   ngOnDestroy() {
     if (this.componentRef) {
       this.componentRef.destroy();
       this.componentRef = null;
+    }
+
+    if (this.savedAnchor && !this.componentRef) {
+      this.restoreOriginal();
     }
   }
 }
