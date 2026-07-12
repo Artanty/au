@@ -11,7 +11,6 @@ import {
   OnDestroy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
 import { Observable, shareReplay, Subscription } from 'rxjs';
 
 function waitForWebComponent(tagName: string, timeout = 5000): Promise<void> {
@@ -120,7 +119,7 @@ export class WebComponentWrapperComponent implements AfterViewInit, OnChanges, O
       const subscription = sharedObservable.subscribe(value => {
         if (this.element) {
           (this.element as any)[key] = value;
-          console.log(`Updated ${key} to:`, value);
+          // console.log(`Updated ${key} to:`, value);
         }
       });
 
