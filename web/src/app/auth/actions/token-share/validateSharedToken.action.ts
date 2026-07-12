@@ -2,8 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { BusEvent, EVENT_BUS_LISTENER, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
 import { IAuthAction } from '../../models/action.model';
 import { BehaviorSubject, catchError, delay, filter, map, Observable, of, ReplaySubject, retryWhen, scan, share, Subject, take, takeUntil, tap, throwError, timeout } from 'rxjs';
-import { eventBusFilterByEvent } from '../../utilites/eventBusFilterByEvent';
-import { eventBusFilterByProject } from '../../utilites/eventBusFilterByProject';
+import { eventBusFilterByProject } from '@shared';
 import { ExternalUpdateBody, ExternalUpdates, TokenShareService } from '../../services/token-share.service';
 import { dd } from '../../utilites/dd';
 import { HttpClient } from '@angular/common/http';
@@ -95,4 +94,3 @@ export class ValidateSharedTokenAction implements IAuthAction {
         this.eventBusPusher(busEvent);
     }
 }
-

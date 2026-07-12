@@ -2,8 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { BusEvent, EVENT_BUS_LISTENER, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
 import { IAuthAction } from '../../models/action.model';
 import { filter, map, Observable, of, take } from 'rxjs';
-import { eventBusFilterByEvent } from '../../utilites/eventBusFilterByEvent';
-import { eventBusFilterByProject } from '../../utilites/eventBusFilterByProject';
+import { eventBusFilterByEvent, eventBusFilterByProject } from '@shared';
 import { AppStateService } from '../../services/app-state.service';
 
 @Injectable()
@@ -34,7 +33,7 @@ export class AskProjectIdsAction implements IAuthAction {
   waitForResponse() {
     return this.eventBusListener$
       .pipe(
-        filter(eventBusFilterByProject),
+        filter(res => eventBusFilterByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!)),
         filter(res => eventBusFilterByEvent(res, 'PROJECTS_IDS')),
         map(res => res.payload.projectsIds),
         take(1)

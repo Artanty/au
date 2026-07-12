@@ -6,11 +6,11 @@
   },
   "files": [
     "src/main.ts",
-    "src/app/auth/_exposed.ts",
-
+    "src/app/auth/_exposed.ts"
   ],
   "include": [
     "src/**/*.d.ts",
     "../../contracts/*.ts",
+    "../../shared/web/src/app/shared/**/*.ts"
   ]
 }

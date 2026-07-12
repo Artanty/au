@@ -1,12 +1,7 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { BehaviorSubject, filter, map, Observable } from 'rxjs';
-import { EVENT_BUS, EVENT_BUS_LISTENER } from 'typlib';
 import { Router } from '@angular/router';
-import { eventBusFilterByProject } from '../../../utilites/eventBusFilterByProject';
 import { Injectable } from '@angular/core';
-import { BusEvent, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
-import { share, take } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AppStateService, getInnerBusEventFlow, UserAction, UserData } from '../../../services/app-state.service';

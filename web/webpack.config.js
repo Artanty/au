@@ -22,6 +22,7 @@ module.exports = {
   },
   resolve: {
     alias: {
+      '@shared': path.resolve(__dirname, '../../shared/web/src/app/shared/index.ts'),
       ...sharedMappings.getAliases(),
     }
   },
@@ -47,6 +48,7 @@ module.exports = {
         './Component': './src/app/auth/auth.component.ts',
         './Exposed': './src/app/auth/_exposed.ts',
       },
+      remotes: {},
       shared: share({
         "@angular/core": { 
           singleton: true, 

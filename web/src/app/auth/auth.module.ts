@@ -40,7 +40,7 @@ import { InitTokenShareStoreAction } from './actions/token-share/initTokenShareS
 import { GetRequiredProjectsIdsAction } from './actions/token-share/getRequiredProjectsIds.action';
 import { StoreBackUrlsAction } from './actions/token-share/storeBackUrls.action';
 import { ShareTokenAction } from './actions/token-share/shareToken.action';
-import { eventBusFilterByProject } from './utilites/eventBusFilterByProject';
+import { eventBusFilterByProject } from '@shared';
 import { ValidateSharedTokenAction } from './actions/token-share/validateSharedToken.action';
 import { GrantAuthAction } from './actions/auth/grantAuth.action';
 import { SetProductBtnLoadingAction } from './actions/token-share/setProductBtnLoading.action';
@@ -73,6 +73,8 @@ import { SaveCurrentUrlAction } from './actions/auth/saveCurrentUrl.action';
 import { GoToLastUrlAction } from './actions/auth/goToLastUrl.action';
 import { SharedWithComponent } from './components/_remotes/shared-with/shared-with.component';
 import { UserAccessListComponent } from './components/_remotes/user-access-list/user-access-list.component';
+
+const eventBusFilter = (res: BusEvent) => eventBusFilterByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!);
 
 @NgModule({
   declarations: [
@@ -206,7 +208,7 @@ export class AuthModule {
     console.log('au module constructor')
     this.eventBusListener$
       .pipe(
-        filter(eventBusFilterByProject)
+        filter(eventBusFilter)
       ).subscribe((res: BusEvent) => {
         if (res.event === 'TRIGGER_ACTION') {
           if (res.payload.action === 'INIT_AUTH_CONFIG') {
@@ -268,7 +270,7 @@ export class AuthModule {
   private initAuthConfig() {
     
     this.eventBusListener$.pipe(
-      filter(eventBusFilterByProject),
+      filter(eventBusFilter),
       filter((res: BusEvent) => res.event === 'AUTH_CONFIG'),
       take(1)
     ).subscribe(res => {
@@ -286,7 +288,7 @@ export class AuthModule {
      * todo перенести это в INIT стратегию?
      */
     this.eventBusListener$.pipe(
-      filter(eventBusFilterByProject),
+      filter(eventBusFilter),
       filter((res: BusEvent) => res.event === 'ROUTER_PATH'),
       take(1)
     ).subscribe(res => { 
@@ -322,5 +324,3 @@ export class AuthModule {
     this.eventBusPusher(busEvent)
   }
 }
-
-
