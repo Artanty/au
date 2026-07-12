@@ -1,13 +1,12 @@
 import {
   Directive, ElementRef, Renderer2,
   ViewContainerRef, Input, OnInit, OnDestroy, Injector,
-  ComponentRef, EmbeddedViewRef
+  ComponentRef,
+  Inject,
 } from '@angular/core';
-import { firstValueFrom, filter } from 'rxjs';
+import { firstValueFrom, filter, Observable, take } from 'rxjs';
 import { WebComponentWrapperComponent } from './web-component-wrapper';
-import { GuiResourcesService } from './gui-resources.service';
-
-type FormHTMLElement = HTMLElement & { type: string };
+import { BusEvent, EVENT_BUS_LISTENER, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
 
 @Directive({
   selector: '[gui]',
@@ -17,95 +16,72 @@ export class GuiDirective implements OnInit, OnDestroy {
   @Input() inputs: Record<string, any> = {};
   @Input() outputs: Record<string, (event: any) => void> = {};
 
-  private element!: FormHTMLElement;
   private componentRef: ComponentRef<WebComponentWrapperComponent> | null = null;
-  private placeholderElement: HTMLElement | null = null;
-  private isDestroyed = false;
 
   constructor(
     private el: ElementRef,
     private renderer: Renderer2,
     private viewContainerRef: ViewContainerRef,
     private injector: Injector,
-    private resourcesService: GuiResourcesService,
+    @Inject(EVENT_BUS_PUSHER) private pusher: (e: BusEvent) => void,
+    @Inject(EVENT_BUS_LISTENER) private listener$: Observable<BusEvent>,
+    @Inject(HOST_NAME) private hostName: string,
   ) {}
 
-  async ngOnInit() {
-    this.element = this.el.nativeElement;
+  ngOnInit() {
+    this.hideOriginal();
 
-    try {
-      await firstValueFrom(this.resourcesService.ready$.pipe(filter(v => v === true)));
-      const elementKey = this.resourcesService.getBuildCustomElName()(this.element);
-      const customElementName = await this.resolveElement(elementKey);
+    const element = this.el.nativeElement;
+    const busEventId = crypto.randomUUID();
 
-      if (this.isDestroyed) return;
+    firstValueFrom(
+      this.listener$.pipe(
+        filter((e: BusEvent) => e.event === 'GUI_ELEMENT_READY' && e.payload?.busEventId === busEventId),
+        take(1)
+      )
+    ).then((res) => {
+      this.render(res.payload.customElementName);
+    }).catch(() => {});
 
-      this.hideOriginal();
-      this.clearError();
-
-      this.viewContainerRef.clear();
-
-      this.componentRef = this.viewContainerRef.createComponent(
-        WebComponentWrapperComponent,
-        {
-          injector: this.injector,
-          index: this.viewContainerRef.length
-        }
-      );
-
-      const instance = this.componentRef.instance;
-      instance.componentName = customElementName;
-      instance.inputs = {
-        ...this.inputs,
-        type: this.inputs['type'] ?? this.element.type
-      };
-      instance.outputs = this.outputs;
-
-      this.componentRef.changeDetectorRef.detectChanges();
-
-    } catch (error) {
-      console.warn(`Failed to render web component for ${this.element?.tagName}:`, error);
-      this.renderer.removeStyle(this.element, 'display');
-      this.renderer.removeAttribute(this.element, 'aria-hidden');
-    }
+    this.pusher({
+      from: `${process.env['PROJECT_ID']}@${process.env['NAMESPACE']}`,
+      to: this.hostName,
+      event: 'ASK_GUI_ELEMENT',
+      payload: {
+        busEventId,
+        tag: element.tagName,
+        type: element.type,
+        typeAttr: element.getAttribute('type'),
+        id: element.getAttribute('id'),
+      }
+    });
   }
 
-  private async resolveElement(elementKey: string): Promise<string> {
-    const map = this.resourcesService.getElementsMap();
-    const customElementName = map[elementKey];
-    if (!customElementName) {
-      throw new Error(`Unknown element: ${elementKey}`);
-    }
+  private render(customElementName: string) {
+    this.viewContainerRef.clear();
 
-    await this.resourcesService.getWaitFor()(customElementName);
-    return customElementName;
+    this.componentRef = this.viewContainerRef.createComponent(
+      WebComponentWrapperComponent,
+      { injector: this.injector }
+    );
+
+    const instance = this.componentRef.instance;
+    instance.componentName = customElementName;
+    instance.inputs = { ...this.inputs, type: this.inputs['type'] ?? this.el.nativeElement.type };
+    instance.outputs = this.outputs;
+
+    this.componentRef.changeDetectorRef.detectChanges();
   }
 
   private hideOriginal() {
-    this.renderer.setStyle(this.element, 'display', 'none');
-    this.renderer.setAttribute(this.element, 'aria-hidden', 'true');
-  }
-
-  private clearError() {
-    if (this.placeholderElement?.parentNode) {
-      this.renderer.removeChild(this.placeholderElement.parentNode, this.placeholderElement);
-      this.placeholderElement = null;
-    }
+    this.renderer.setStyle(this.el.nativeElement, 'display', 'none');
+    this.renderer.setAttribute(this.el.nativeElement, 'aria-hidden', 'true');
   }
 
   ngOnDestroy() {
-    this.isDestroyed = true;
-
     if (this.componentRef) {
       this.componentRef.destroy();
       this.componentRef = null;
-    }
-
-    this.clearError();
-
-    if (this.element) {
-      this.renderer.removeStyle(this.element, 'display');
-      this.renderer.removeAttribute(this.element, 'aria-hidden');
     }
   }
 }
