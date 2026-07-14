@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { UserAvatarComponent } from './components/_remotes/user-avatar/user-avatar.component';
 import { SharedWithComponent } from './components/_remotes/shared-with/shared-with.component';
 import { UserAccessListComponent } from './components/_remotes/user-access-list/user-access-list.component';
-import { dd } from './utilites/dd';
+import { dd } from '@shared';
 import { UserSelectorComponent } from './components/_remotes/user-selector/user-selector.component';
 
 const mapping: any = {

@@ -2,7 +2,7 @@ import { Injectable, Injector } from '@angular/core';
 import { IAuthStrategy } from '../models/strategy.model';
 import { BackendAuthStrategy } from './auth/backend-auth.strategy';
 import { BackendTokenStrategy } from './auth/backend-token.strategy';
-import { dd } from '../utilites/dd';
+import { dd } from '@shared';
 import { AuthAndShareStrategy } from './auth-done/auth-and-share.strategy';
 
 

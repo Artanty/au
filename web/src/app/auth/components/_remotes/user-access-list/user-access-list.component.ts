@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { BehaviorSubject, map, Observable, Subscription } from 'rxjs';
-import { dd } from '../../../utilites/dd';
 import { PersonAvatarComponent } from '../person-avatar/person-avatar.component';
-import { GuiDirective } from '@shared';
+import { dd, GuiDirective } from '@shared';
 import { UserSelectorComponent } from '../user-selector/user-selector.component';
 
 @Component({

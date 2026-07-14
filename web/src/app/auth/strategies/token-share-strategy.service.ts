@@ -1,7 +1,7 @@
 import { Injectable, Injector } from "@angular/core";
 import { SaveTempDuplicateStrategy } from "./token-share/save-temp-duplicate.strategy";
 import { IAuthStrategy } from "../models/strategy.model";
-import { dd } from "../utilites/dd";
+import { dd } from '@shared';
 
 @Injectable()
 export class TokenShareStrategyService {

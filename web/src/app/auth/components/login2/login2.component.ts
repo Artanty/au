@@ -6,7 +6,7 @@ import { IAuthAction } from '../../models/action.model';
 import { AuthActionMap } from '../../strategies/auth/backend-auth.strategy';
 import { GetProvidersRes, GetProvidersResItem } from './models';
 import { LoginService } from './login.service';
-import { dd } from '../../utilites/dd';
+import { dd } from '@shared';
 import { AppStateService, getInnerBusEventFlow, UserAction, ViewState } from '../../services/app-state.service';
 
 

@@ -3,7 +3,7 @@ import { HOST_NAME } from 'typlib';
 import { IAuthAction } from '../../models/action.model';
 import { LoginResponse } from './singInByData.action';
 
-import { dd } from '../../utilites/dd';
+import { dd } from '@shared';
 
 @Injectable()
 export class SaveTokenInLsAction implements IAuthAction {

@@ -40,7 +40,7 @@ import { InitTokenShareStoreAction } from './actions/token-share/initTokenShareS
 import { GetRequiredProjectsIdsAction } from './actions/token-share/getRequiredProjectsIds.action';
 import { StoreBackUrlsAction } from './actions/token-share/storeBackUrls.action';
 import { ShareTokenAction } from './actions/token-share/shareToken.action';
-import { filterBusEventsByProject } from '@shared';
+import { dd, filterBusEventsByProject } from '@shared';
 import { ValidateSharedTokenAction } from './actions/token-share/validateSharedToken.action';
 import { GrantAuthAction } from './actions/auth/grantAuth.action';
 import { SetProductBtnLoadingAction } from './actions/token-share/setProductBtnLoading.action';
@@ -66,7 +66,6 @@ import { GoToHomeAction } from './actions/auth/goToHome.action';
 import { ResetTokenShareAction } from './actions/token-share/resetTokenShare.action';
 import { ActionFactoryService } from './services/action-factory.service';
 import { PipelineHelperService } from './services/pipeline-helper.service';
-import { dd } from './utilites/dd';
 import { GetExternalsForTokenShare } from './actions/token-share/getExternalsForTokenShare.action';
 import { SaveCurrentUrlAction } from './actions/auth/saveCurrentUrl.action';
 import { GoToLastUrlAction } from './actions/auth/goToLastUrl.action';
