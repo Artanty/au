@@ -11,6 +11,7 @@
   "include": [
     "src/**/*.d.ts",
     "../../contracts/*.ts",
-    "../../shared/web/src/app/shared/**/*.ts"
+    "../../shared/web/src/app/shared/**/*.ts",
+    "../../shared/web/src/process-env.d.ts"
   ]
 }
