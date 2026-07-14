@@ -60,13 +60,13 @@ export class Login2Component implements OnInit {
     private _cdr: ChangeDetectorRef,
     private _appStateService: AppStateService
   ) {
-    this.formMessage$ = this._appStateService.view.listen
+    this.formMessage$ = this._appStateService.view.listen()
       .pipe(
         filter(Boolean),
         filter((res: ViewState) => res.scope === 'FORM'),
       )
 
-    this.isLoaderVisible$ = this._appStateService.view.listen
+    this.isLoaderVisible$ = this._appStateService.view.listen()
       .pipe(
         filter(Boolean),
         filter(res => res.scope === 'VIEW' && res.action === 'DISPLAY_LOADER'),

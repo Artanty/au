@@ -36,7 +36,7 @@ export class BackendAuthStrategy implements IAuthStrategy {
     private _appStateService: AppStateService
   ) {
     console.log('BackendAuthStrategy strategy inited');
-    this._appStateService.userAction.listen
+    this._appStateService.userAction.listen()
       .pipe(takeUntil(this.unsubscribe$), filter(Boolean))
       .subscribe((res: UserAction) => {
         this.runScenario(res.event);

@@ -27,12 +27,12 @@ export class SignupComponent implements OnInit {
     this._routerPath$.asObservable().subscribe((res: string) => {
       this.routerPath = `/${res}/login`
     })
-    this.formMessage$ = this._appStateService.view.listen
+    this.formMessage$ = this._appStateService.view.listen()
       .pipe(
         filter(Boolean),
         filter((res: ViewState) => res.scope === 'FORM'),
       )
-    this.isLoaderVisible$ = this._appStateService.view.listen
+    this.isLoaderVisible$ = this._appStateService.view.listen()
       .pipe(
         filter(Boolean),
         filter(res => res.scope === 'VIEW' && res.action === 'DISPLAY_LOADER'),

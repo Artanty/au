@@ -14,7 +14,7 @@ export class ListenGrantAuthAction implements IAuthAction {
   ) {}
 
   public execute(): Observable<boolean> {
-    return this._appStateService.isLoggedIn.listen
+    return this._appStateService.isLoggedIn.listen()
       .pipe(
         filter(res => res === true),
         take(1),

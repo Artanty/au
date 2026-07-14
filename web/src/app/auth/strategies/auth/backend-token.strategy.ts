@@ -43,7 +43,7 @@ export class BackendTokenStrategy implements IAuthStrategy {
     private injector: Injector,
     private _appStateService: AppStateService
   ) {
-    this._appStateService.userAction.listen
+    this._appStateService.userAction.listen()
       .pipe(takeUntil(this.unsubscribe$), filter(Boolean))
       .subscribe((res: UserAction) => {
         this.runScenario(res.event);

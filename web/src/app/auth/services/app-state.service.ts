@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { obs$ } from '../utilites/observable-variable';
 import { BusEvent } from 'typlib';
-import { Nullable } from '../utilites/utility.types';
+import { obs$, Nullable } from '@shared';
 
 // private _appStateService: AppStateService
 

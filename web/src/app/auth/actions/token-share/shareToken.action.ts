@@ -65,7 +65,7 @@ export class ShareTokenAction implements IAuthAction {
   }
 
   private _isAuthorized$(): Observable<boolean> {
-    return this._appStateService.isLoggedIn.listen
+    return this._appStateService.isLoggedIn.listen()
       .pipe(
         filter(el => el === true),
         take(1)

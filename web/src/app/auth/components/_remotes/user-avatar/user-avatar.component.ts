@@ -180,7 +180,7 @@ export class UserAvatarComponent implements OnInit, OnChanges {
   }
 
   private _listenUserData() {
-    this._appStateService.userProfile.listen
+    this._appStateService.userProfile.listen()
       .pipe(
         filter(res => res !== null),
         map((res) => {

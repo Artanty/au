@@ -69,7 +69,7 @@ export class AuthComponent implements OnInit, OnDestroy {
     this._listenUserData()
   }
   private _listenUserData() {
-    this._appStateService.userProfile.listen
+    this._appStateService.userProfile.listen()
       // .pipe(
       //   filter(res => res !== null),
       // )

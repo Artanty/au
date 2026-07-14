@@ -15,7 +15,7 @@ export class SaveTempDuplicateStrategy implements IAuthStrategy, OnDestroy {
     private appStateService: AppStateService
   ) {
     
-    const sub = this.appStateService.userAction.listen
+    const sub = this.appStateService.userAction.listen()
       .pipe(filter(Boolean))
       .subscribe((res: UserAction) => this.runScenario(res.event))
     
