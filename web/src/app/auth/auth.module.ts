@@ -40,7 +40,7 @@ import { InitTokenShareStoreAction } from './actions/token-share/initTokenShareS
 import { GetRequiredProjectsIdsAction } from './actions/token-share/getRequiredProjectsIds.action';
 import { StoreBackUrlsAction } from './actions/token-share/storeBackUrls.action';
 import { ShareTokenAction } from './actions/token-share/shareToken.action';
-import { eventBusFilterByProject } from '@shared';
+import { filterBusEventsByProject } from '@shared';
 import { ValidateSharedTokenAction } from './actions/token-share/validateSharedToken.action';
 import { GrantAuthAction } from './actions/auth/grantAuth.action';
 import { SetProductBtnLoadingAction } from './actions/token-share/setProductBtnLoading.action';
@@ -73,7 +73,7 @@ import { GoToLastUrlAction } from './actions/auth/goToLastUrl.action';
 import { SharedWithComponent } from './components/_remotes/shared-with/shared-with.component';
 import { UserAccessListComponent } from './components/_remotes/user-access-list/user-access-list.component';
 
-const eventBusFilter = (res: BusEvent) => eventBusFilterByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!);
+const eventBusFilter = (res: BusEvent) => filterBusEventsByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!);
 
 @NgModule({
   declarations: [

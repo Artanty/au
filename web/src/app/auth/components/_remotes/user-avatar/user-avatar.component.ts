@@ -9,7 +9,7 @@ import { share, take } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AppStateService, getInnerBusEventFlow, UserAction, UserData } from '../../../services/app-state.service';
-import { eventBusFilterByProject } from '@shared';
+import { filterBusEventsByProject } from '@shared';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 
@@ -31,7 +31,7 @@ export interface LogoutRes {
         return eventBus$
           .asObservable()
           .pipe(
-            filter(res => eventBusFilterByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!))
+            filter(res => filterBusEventsByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!))
           );
       },
       deps: [EVENT_BUS], 

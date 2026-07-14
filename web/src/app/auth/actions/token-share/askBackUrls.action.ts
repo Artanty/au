@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { BusEvent, EVENT_BUS_LISTENER, EVENT_BUS_PUSHER, HOST_NAME } from 'typlib';
 import { IAuthAction } from '../../models/action.model';
 import { BehaviorSubject, filter, map, Observable, of, ReplaySubject, scan, Subject, take, takeUntil, timeout } from 'rxjs';
-import { eventBusFilterByEvent, eventBusFilterByProject } from '@shared';
+import { filterBusEventsByEvent, filterBusEventsByProject } from '@shared';
 import { dd } from '../../utilites/dd';
 
 export interface BackUrl { project_id: string, back_url: string }
@@ -25,8 +25,8 @@ export class AskBackUrlsAction implements IAuthAction {
         const targetProjects = new Set(requiredProjectIds);
 
         this.eventBusListener$.pipe(
-            filter(res => eventBusFilterByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!)),
-            filter(event => eventBusFilterByEvent(event, 'BACK_URLS')),
+            filter(res => filterBusEventsByProject(res, process.env['PROJECT_ID']!, process.env['NAMESPACE']!)),
+            filter(event => filterBusEventsByEvent(event, 'BACK_URLS')),
         
             // Accumulate responses in an object {project_id: back_url}
             scan((acc, event) => {
