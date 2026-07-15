@@ -14,5 +14,6 @@
     "../../contracts/*.ts",
     "../../shared/web/src/app/shared/**/*.ts",
     "../../shared/web/src/process-env.d.ts"
-  ]
+  ],
+  "exclude": ["src/**/*.spec.ts"]
 }
