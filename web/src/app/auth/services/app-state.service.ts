@@ -57,12 +57,12 @@ export interface IAuthDto {
 })
 export class AppStateService {
 
-  public userAction = obs$<Nullable<UserAction>>(null)
-  public isLoggedIn = obs$<boolean>(false)
-  public userProfile = obs$<Nullable<UserData>>(null)
-  public view = obs$<Nullable<ViewState>>(null) //todo reset on view change
-  public authConfig = obs$<Nullable<IAuthDto>>(null)
-  public lastRoute = obs$<string>('/') // todo get host home route
+  public userAction = obs$<Nullable<UserAction>>(null, true, 'au:userAction')
+  public isLoggedIn = obs$<boolean>(false, true, 'au:isLoggedIn')
+  public userProfile = obs$<Nullable<UserData>>(null, true, 'au:userProfile')
+  public view = obs$<Nullable<ViewState>>(null, true, 'au:view')
+  public authConfig = obs$<Nullable<IAuthDto>>(null, true, 'au:authConfig')
+  public lastRoute = obs$<string>('/', true, 'au:lastRoute')
 }
 
 export const getInnerBusEventFlow = (): { from: string, to: string } => ({ from: 'au@web', to: 'au@web' })
