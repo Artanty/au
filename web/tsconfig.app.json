@@ -9,6 +9,7 @@
     "src/app/auth/_exposed.ts"
   ],
   "include": [
+    "src/**/*.ts",
     "src/**/*.d.ts",
     "../../contracts/*.ts",
     "../../shared/web/src/app/shared/**/*.ts",
