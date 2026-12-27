@@ -6,11 +6,11 @@ dotenv.config();
 
 const JWT_SECRET = (process.env.PRJ_AU_JWT_SECRET ?? process.env.JWT_SECRET) || 'your-secret-key';
 
-// declare module 'express' {
-// 	interface Request {
-// 		userId?: number;
-// 	}
-// }
+declare module 'express' {
+	interface Request {
+		userId?: number;
+	}
+}
 
 export function authenticate(
 	req: Request,
