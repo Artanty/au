@@ -2,7 +2,7 @@ import axios from 'axios';
 import { Request, Response, NextFunction } from 'express';
 import { dd } from '../utils/dd';
 
-const KEY_BACK_URL = process.env.KEY_BACK_URL;
+const KEY_BACK_URL = process.env.PRJ_AU_KEY_BACK_URL ?? process.env.KEY_BACK_URL;
 
 export async function validateApiKey(req: Request, res: Response, next: NextFunction) {
   dd('validateApiKey START');
@@ -39,9 +39,9 @@ export async function validateApiKey(req: Request, res: Response, next: NextFunc
       requesterUrl
     }, {
       headers: {
-        'X-Project-Id': process.env.PROJECT_ID,
+        'X-Project-Id': process.env.PRJ_AU_PROJECT_ID ?? process.env.PROJECT_ID,
         'X-Project-Domain-Name': `${req.protocol}://${req.get('host')}`,
-        'X-Api-Key': process.env.BASE_KEY
+        'X-Api-Key': process.env.PRJ_AU_BASE_KEY ?? process.env.BASE_KEY
       }
     });
 

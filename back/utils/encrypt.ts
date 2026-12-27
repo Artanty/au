@@ -76,7 +76,7 @@ function decryptText(encryptedData, key, isConstant = true) {
 
 export const encrypt = (val1, val2, isConstant = true) => {
   const data = `${val1}___${val2}`;
-  const key = process.env.CONSTANT_ENCRYPTION_KEY;
+  const key = process.env.PRJ_AU_CONSTANT_ENCRYPTION_KEY ?? process.env.CONSTANT_ENCRYPTION_KEY;
   
   if (!key) {
     throw new Error('CONSTANT_ENCRYPTION_KEY is required');
@@ -89,7 +89,7 @@ export const encrypt = (val1, val2, isConstant = true) => {
 }
 
 export const decrypt = (encryptedData, isConstant = true) => {
-  const key = process.env.CONSTANT_ENCRYPTION_KEY;
+  const key = process.env.PRJ_AU_CONSTANT_ENCRYPTION_KEY ?? process.env.CONSTANT_ENCRYPTION_KEY;
   
   if (!key) {
     throw new Error('CONSTANT_ENCRYPTION_KEY is required');

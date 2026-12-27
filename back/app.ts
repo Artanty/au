@@ -12,7 +12,7 @@ import providerRoutes from './routes/providerRoutes'
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = (process.env.HST_PORT ?? process.env.PORT) || 3000;
 
 // Global Middlewares
 app.use(express.json());
@@ -33,7 +33,7 @@ const corsOptions = {
 
 // CORS_ORIGINS: comma list of exact origins allowed to call the API from a browser.
 // '*' or unset = open (dev default). Entry may end with ':*' to allow any local port.
-const apiOrigins = (process.env.CORS_ORIGINS || '')
+const apiOrigins = ((process.env.PRJ_AU_CORS_ORIGINS ?? process.env.CORS_ORIGINS) || '')
   .split(',').map(s => s.trim()).filter(Boolean);
 const apiCors = apiOrigins.length === 0 || apiOrigins.includes('*')
   ? cors()

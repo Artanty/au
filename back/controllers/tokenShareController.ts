@@ -76,7 +76,7 @@ export class TokenShareController {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${backendServiceToken.token}`,
-            'X-Requester-Project': process.env.PROJECT_ID,
+            'X-Requester-Project': process.env.PRJ_AU_PROJECT_ID ?? process.env.PROJECT_ID,
             'X-Requester-Url': thisBackOrigin
           },
           timeout: 5000

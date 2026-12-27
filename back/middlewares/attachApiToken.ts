@@ -23,18 +23,18 @@ export async function attachApiToken(
 
   // Validate environment variables
   const missingEnvVars: string[] = [];
-  if (!process.env.KEY_BACK_URL) missingEnvVars.push('KEY_BACK_URL');
-  if (!process.env.PROJECT_ID) missingEnvVars.push('PROJECT_ID');
-  if (!process.env.BASE_KEY) missingEnvVars.push('BASE_KEY');
+  if (!(process.env.PRJ_AU_KEY_BACK_URL ?? process.env.KEY_BACK_URL)) missingEnvVars.push('KEY_BACK_URL');
+  if (!(process.env.PRJ_AU_PROJECT_ID ?? process.env.PROJECT_ID)) missingEnvVars.push('PROJECT_ID');
+  if (!(process.env.PRJ_AU_BASE_KEY ?? process.env.BASE_KEY)) missingEnvVars.push('BASE_KEY');
   
   if (missingEnvVars.length > 0) {
     throw new Error(`Missing environment variables: ${missingEnvVars.join(', ')}`);
   }
 
-  const KEY_BACK_URL = process.env.KEY_BACK_URL;
-  // dd(`X-Project-Id ${process.env.PROJECT_ID} 
+  const KEY_BACK_URL = process.env.PRJ_AU_KEY_BACK_URL ?? process.env.KEY_BACK_URL;
+  // dd(`X-Project-Id ${process.env.PRJ_AU_PROJECT_ID ?? process.env.PROJECT_ID} 
   //   X-Project-Domain-Name ${requesterUrl} 
-  //   X-Api-Key ${process.env.BASE_KEY}`
+  //   X-Api-Key ${process.env.PRJ_AU_BASE_KEY ?? process.env.BASE_KEY}`
   // )
   try {
     const response = await axios.post(`${KEY_BACK_URL}/get-token`, {
@@ -42,9 +42,9 @@ export async function attachApiToken(
       targetUrl
     }, {
       headers: {
-        'X-Project-Id': process.env.PROJECT_ID, // e.g. 'au@back'
+        'X-Project-Id': process.env.PRJ_AU_PROJECT_ID ?? process.env.PROJECT_ID, // e.g. 'au@back'
         'X-Project-Domain-Name': requesterUrl,
-        'X-Api-Key': process.env.BASE_KEY
+        'X-Api-Key': process.env.PRJ_AU_BASE_KEY ?? process.env.BASE_KEY
       }
     });
     dd('attachToken END')

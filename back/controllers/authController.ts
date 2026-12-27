@@ -14,8 +14,8 @@ import { buildUserDataFileName, getUserDataFileByAccessToken, getUserDataFileByU
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const JWT_SECRET = (process.env.PRJ_AU_JWT_SECRET ?? process.env.JWT_SECRET) || 'your-secret-key';
+const JWT_EXPIRES_IN = (process.env.PRJ_AU_JWT_EXPIRES_IN ?? process.env.JWT_EXPIRES_IN) || '7d';
 const LOGIN_FIELD = 'email'
 
 export class AuthController {

@@ -12,8 +12,8 @@ import axios from 'axios';
 
 dotenv.config();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const JWT_SECRET = (process.env.PRJ_AU_JWT_SECRET ?? process.env.JWT_SECRET) || 'your-secret-key';
+const JWT_EXPIRES_IN = (process.env.PRJ_AU_JWT_EXPIRES_IN ?? process.env.JWT_EXPIRES_IN) || '7d';
 const LOGIN_FIELD = 'email'
 
 export class UserController {
@@ -31,7 +31,7 @@ export class UserController {
 
     try {
       // 2. Token verification
-      const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: string };
+      const decoded = jwt.verify(token, process.env.PRJ_AU_JWT_SECRET ?? process.env.JWT_SECRET!) as { id: string };
         
       // 3. Get user ID from either decoded token or body (more secure to use token)
       const userId = decoded.id || (req as any).body.userId;
