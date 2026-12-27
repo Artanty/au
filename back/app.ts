@@ -47,11 +47,16 @@ const apiCors = apiOrigins.length === 0 || apiOrigins.includes('*')
     });
 
 // Routes
-app.use('/auth-token', apiCors, authToken);
-app.use('/auth-cookies', cors(corsOptions), authCookies);
-app.use('/token-share', apiCors, tokenShare);
-app.use('/api/users', apiCors, userRoutes);
-app.use('/provider', apiCors, providerRoutes);
+// nginx serves the slot behind a path prefix (HST_API_PREFIX, e.g. /au on
+// 87-249-53-180.sslip.io) and proxies it INTACT — the app must mount its routes
+// under the same prefix (plst's PRJ_PLST_API_PREFIX convention). Empty = root.
+const API_PREFIX = (process.env.HST_API_PREFIX ?? '').replace(/\/+$/, '');
+
+app.use(`${API_PREFIX}/auth-token`, apiCors, authToken);
+app.use(`${API_PREFIX}/auth-cookies`, cors(corsOptions), authCookies);
+app.use(`${API_PREFIX}/token-share`, apiCors, tokenShare);
+app.use(`${API_PREFIX}/api/users`, apiCors, userRoutes);
+app.use(`${API_PREFIX}/provider`, apiCors, providerRoutes);
 
 // Start the server
 app.listen(PORT, () => {
