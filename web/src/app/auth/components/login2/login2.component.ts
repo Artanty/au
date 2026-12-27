@@ -11,6 +11,7 @@ import { AppStateService, getInnerBusEventFlow, UserAction, ViewState } from '..
 
 
 @Component({
+  standalone: false,
   selector: 'app-login2',
   templateUrl: './login2.component.html',
   styleUrl: './login2.component.scss',

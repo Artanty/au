@@ -21,6 +21,7 @@ export class FontInitializerService {
  */
 @Component({
   selector: 'app-lazy',
+  standalone: false,
   template: `
     This is a lazy component with an ngFor:
     <ul><li *ngFor="let item of items">{{item}}</li></ul>

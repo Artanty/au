@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable, filter, map, startWith } from 'rxjs';
 import { AppStateService, getInnerBusEventFlow, UserAction, ViewState } from '../../services/app-state.service';
 
 @Component({
+  standalone: false,
   selector: 'app-signup',
   // standalone: true,
   // imports: [],
