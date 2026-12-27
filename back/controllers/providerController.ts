@@ -7,6 +7,13 @@ export class ProviderController {
 		try {
 			const providers = await ProviderService.getProviders();
 
+			// inner (local users) is a virtual row, id 0: login WITHOUT the provider
+			// field (feat auth element + old login2 convention). Server-side prepend
+			// so any consumer gets the full list.
+			if (!providers.some((p: any) => Number(p.id) === 0)) {
+				providers.unshift({ id: 0, name: 'inner' });
+			}
+
 			res.status(201).json({ data: providers });
 
 		} catch (error) {

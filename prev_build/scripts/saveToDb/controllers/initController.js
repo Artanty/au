@@ -1,6 +1,6 @@
-const TABLES_CONFIG = require('./../core/db_tables')
-const createTable = require('./../dbActions/createTable')
-const checkTable = require('./../dbActions/checkTable')
+const TABLES_CONFIG = require('../core/db_tables')
+const createTable = require('../dbActions/createTable')
+const checkTable = require('../dbActions/checkTable')
 
 class InitController {
   async createTables(tableNames = Object.keys(TABLES_CONFIG)) {

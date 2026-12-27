@@ -216,6 +216,56 @@ export class AuthController {
     };
   }
 
+  /**
+   * Minimal rotation (feat auth v1 contract, spec/auth.md): verify the refreshToken
+   * JWT, mint a fresh pair. When the caller still holds the (expired) accessToken AND
+   * a save-temp file exists for it (external logins), the file is rewritten under the
+   * new accessToken so check-token keeps working. Internal logins keep no file — the
+   * JWT itself is the session. Consumer re-push after refresh is v2 (see spec).
+   * */
+  public static async refresh(req: Request, res: Response) {
+    try {
+      const { refreshToken, accessToken } = req.body;
+      if (!refreshToken) {
+        return res.status(401).json({ error: 'No refresh token provided.' });
+      }
+
+      let payload: any;
+      try {
+        payload = jwt.verify(refreshToken, JWT_SECRET);
+      } catch (e) {
+        return res.status(401).json({ error: 'TOKEN_EXPIRED_OR_INVALID' });
+      }
+
+      const tokens = AuthController.generateTokens(payload.id, payload.hostOrigin);
+
+      if (accessToken) {
+        const clientOrigin = getEncodedClientOrigin(req);
+        const oldFile = await getUserDataFileByAccessToken(clientOrigin, accessToken);
+        if (oldFile.exists) {
+          const data = oldFile.data;
+          await saveTemp({
+            path: clientOrigin,
+            fileName: buildUserDataFileName(data.userHandler, tokens.accessToken),
+            data: {
+              userHandler: data.userHandler,
+              ...tokens,
+              userName: data.userName,
+              avatar: data.avatar,
+            },
+          });
+          if (oldFile.filePath) {
+            await deleteFile(clientOrigin, oldFile.fileName!);
+          }
+        }
+      }
+
+      return res.json({ ...tokens, userName: payload.userName });
+    } catch (error: any) {
+      res.status(500).json({ error: 'Refresh failed: ' + String(error) });
+    }
+  }
+
   public static async checkToken(req: Request, res: Response) {
     try {
       const accessToken = req.body.accessToken

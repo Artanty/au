@@ -4,12 +4,12 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "start2": "start-apps.bat",
+    "deprstart2": "start-apps.bat",
     "build": "ng build",
-    "prebuild": "node ../build/prebuild.js",
-    "postbuild": "node ../build/postbuild.js --distFolderPath=dist/au",
+    "deprprebuild": "node ../build/prebuild.js",
+    "deprpostbuild": "node ../build/postbuild.js --distFolderPath=dist/au",
     "test": "ng test",
-    "run:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js"
+    "deprrun:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js"
   },
   "private": true,
   "dependencies": {

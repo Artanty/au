@@ -1,5 +1,5 @@
 const db = require('../core/db_connection')
-const removeNewline = require('./../utils/removeNewline')
+const removeNewline = require('../utils/removeNewline')
 
 async function checkTable(tableNames) {
 

@@ -16,6 +16,8 @@ router.post('/logout', AuthController.logout);
 
 router.post('/check-token', AuthController.checkToken);
 
+router.post('/refresh', AuthController.refresh);
+
 
 
 router.post('/profile', UserController.getProfile);

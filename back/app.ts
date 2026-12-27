@@ -31,12 +31,27 @@ const corsOptions = {
   credentials: true, // Allow credentials (cookies)
 };
 
+// CORS_ORIGINS: comma list of exact origins allowed to call the API from a browser.
+// '*' or unset = open (dev default). Entry may end with ':*' to allow any local port.
+const apiOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',').map(s => s.trim()).filter(Boolean);
+const apiCors = apiOrigins.length === 0 || apiOrigins.includes('*')
+  ? cors()
+  : cors({
+      origin: (origin, cb) => {
+        const ok = !origin || apiOrigins.some(o =>
+          o.endsWith(':*') ? origin.startsWith(o.slice(0, -1)) : origin === o
+        );
+        cb(ok ? null : new Error('Not allowed by CORS'), ok);
+      },
+    });
+
 // Routes
-app.use('/auth-token', cors(), authToken);
+app.use('/auth-token', apiCors, authToken);
 app.use('/auth-cookies', cors(corsOptions), authCookies);
-app.use('/token-share', cors(), tokenShare);
-app.use('/api/users', cors(), userRoutes);
-app.use('/provider', cors(), providerRoutes);
+app.use('/token-share', apiCors, tokenShare);
+app.use('/api/users', apiCors, userRoutes);
+app.use('/provider', apiCors, providerRoutes);
 
 // Start the server
 app.listen(PORT, () => {
